@@ -23,6 +23,20 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Pengaturan AI & Sistem", icon: Settings },
 ];
 
+function LogoutButton() {
+  return (
+    <form method="post" action="/api/auth/logout">
+      <button
+        type="submit"
+        className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium text-emerald-200/85 hover:bg-red-500/15 hover:text-red-200 transition-colors"
+      >
+        <LogOut className="w-4.5 h-4.5 shrink-0" />
+        <span>Keluar</span>
+      </button>
+    </form>
+  );
+}
+
 export function AppShell({
   children,
   authEnabled = false,
@@ -86,6 +100,12 @@ export function AppShell({
           })}
         </nav>
 
+        {authEnabled && (
+          <div className="px-3 pb-3">
+            <LogoutButton />
+          </div>
+        )}
+
         <div className="p-4 border-t border-emerald-900/80 text-xs text-emerald-300/80 space-y-1">
           <p className="font-semibold text-emerald-100">
             Sistem Penilaian Hybrid
@@ -134,7 +154,7 @@ export function AppShell({
               Pengajuan Baru
             </Link>
             {authEnabled && (
-              <form method="post" action="/api/auth/logout">
+              <form method="post" action="/api/auth/logout" className="lg:hidden">
                 <button
                   type="submit"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
