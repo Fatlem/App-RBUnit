@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createThematic, listThematics, updateThematic } from "@/lib/db";
+import { duplicateCode, invalidInput } from "@/lib/input-guard";
 
 export async function GET(req: NextRequest) {
   const includeInactive =
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
         { error: "Kode, nama, dan deskripsi tematik wajib diisi." },
         { status: 400 }
       );
+    }
+    const problem = invalidInput(body);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+    if (duplicateCode(await listThematics(true), body.code)) {
+      return NextResponse.json({ error: "Kode tematik sudah dipakai." }, { status: 409 });
     }
     const thematic = await createThematic({
       code: body.code,
@@ -58,6 +64,11 @@ export async function PATCH(req: NextRequest) {
         { error: "ID tematik wajib diisi." },
         { status: 400 }
       );
+    }
+    const problem = invalidInput(body);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+    if (duplicateCode(await listThematics(true), body.code, body.id)) {
+      return NextResponse.json({ error: "Kode tematik sudah dipakai." }, { status: 409 });
     }
     const thematic = await updateThematic(body.id, body);
     if (!thematic) {

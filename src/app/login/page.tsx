@@ -46,7 +46,9 @@ export default async function LoginPage({
               role="alert"
               className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
             >
-              Username atau password salah.
+              {error === "locked"
+                ? "Terlalu banyak percobaan gagal. Coba lagi 15 menit lagi."
+                : "Username atau password salah."}
             </p>
           )}
 

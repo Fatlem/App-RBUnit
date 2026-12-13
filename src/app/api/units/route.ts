@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createUnit, listUnits, updateUnit } from "@/lib/db";
+import { duplicateCode, invalidInput } from "@/lib/input-guard";
 
 export async function GET(req: NextRequest) {
   const includeInactive =
@@ -22,6 +23,11 @@ export async function POST(req: NextRequest) {
         { error: "Kode, nama lengkap, dan nama singkat unit kerja wajib diisi." },
         { status: 400 }
       );
+    }
+    const problem = invalidInput(body);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+    if (duplicateCode(await listUnits(true), body.code)) {
+      return NextResponse.json({ error: "Kode unit kerja sudah dipakai." }, { status: 409 });
     }
     const unit = await createUnit({
       code: body.code,
@@ -52,6 +58,11 @@ export async function PATCH(req: NextRequest) {
     };
     if (!body.id) {
       return NextResponse.json({ error: "ID unit wajib diisi." }, { status: 400 });
+    }
+    const problem = invalidInput(body);
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 });
+    if (duplicateCode(await listUnits(true), body.code, body.id)) {
+      return NextResponse.json({ error: "Kode unit kerja sudah dipakai." }, { status: 409 });
     }
     const unit = await updateUnit(body.id, body);
     if (!unit) {

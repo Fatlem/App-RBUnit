@@ -6,6 +6,7 @@ import {
   safeEqual,
   safeNextPath,
 } from "@/lib/auth";
+import { clearFailures, isLocked, recordFailure } from "@/lib/login-limit";
 
 /** Redirect relatif agar host yang dipakai pengguna tidak berubah. */
 function redirect(location: string) {
@@ -18,11 +19,18 @@ export async function POST(req: NextRequest) {
   const password = String(form?.get("password") ?? "");
   const next = safeNextPath(String(form?.get("next") ?? "/"));
 
+  const ip =
+    req.headers.get("x-real-ip") ??
+    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
+    "lokal";
+  if (await isLocked(ip)) return redirect("/login?error=locked");
+
   const expected = process.env.APP_PASSWORD;
   const userOk = safeEqual(username, process.env.APP_USERNAME || "admin");
   const passOk = !!expected && safeEqual(password, expected);
 
   if (!userOk || !passOk) {
+    await recordFailure(ip);
     // Perlambat percobaan tebak-tebakan.
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const query = new URLSearchParams({ error: "1" });
@@ -30,6 +38,7 @@ export async function POST(req: NextRequest) {
     return redirect(`/login?${query}`);
   }
 
+  await clearFailures(ip);
   const res = redirect(next);
   res.cookies.set(SESSION_COOKIE, await createSession(), {
     httpOnly: true,

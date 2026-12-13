@@ -109,3 +109,7 @@ ALTER TABLE assessments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment_documents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE assessment_scores ENABLE ROW LEVEL SECURITY;
 ALTER TABLE app_settings ENABLE ROW LEVEL SECURITY;
+
+-- Kode unit kerja dan tematik tidak boleh ganda.
+create unique index if not exists units_code_unique on units (lower(trim(code)));
+create unique index if not exists thematics_code_unique on thematics (lower(trim(code)));
