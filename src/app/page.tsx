@@ -8,11 +8,11 @@ import { DashboardClient } from "@/components/DashboardClient";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const assessments = listAssessments();
-  const units = listUnits();
-  const thematics = listThematics();
-  const settings = getPublicSettings();
+export default async function HomePage() {
+  const assessments = await listAssessments();
+  const units = await listUnits();
+  const thematics = await listThematics();
+  const settings = await getPublicSettings();
 
   return (
     <DashboardClient

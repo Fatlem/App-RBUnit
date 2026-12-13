@@ -6,7 +6,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const assessment = getAssessmentDetail(id);
+  const assessment = await getAssessmentDetail(id);
   if (!assessment) {
     return NextResponse.json(
       { error: "Penilaian tidak ditemukan." },
@@ -21,7 +21,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  const ok = deleteAssessment(id);
+  const ok = await deleteAssessment(id);
   if (!ok) {
     return NextResponse.json(
       { error: "Penilaian tidak ditemukan." },

@@ -3,7 +3,7 @@ import { RubricEditor } from "@/components/RubricEditor";
 
 export const dynamic = "force-dynamic";
 
-export default function RubricPage() {
-  const pillars = getRubric();
+export default async function RubricPage() {
+  const pillars = await getRubric();
   return <RubricEditor initialPillars={pillars} />;
 }

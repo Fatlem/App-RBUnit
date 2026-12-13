@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   workbook.created = new Date();
 
   if (id) {
-    const detail = getAssessmentDetail(id);
+    const detail = await getAssessmentDetail(id);
     if (!detail) {
       return NextResponse.json(
         { error: "Penilaian tidak ditemukan." },
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const pillars = getRubric();
+    const pillars = await getRubric();
     const pillarScores = calculatePillarScores(
       pillars,
       detail.scores,
@@ -214,7 +214,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Rekapitulasi seluruh penilaian
-  const all = listAssessments();
+  const all = await listAssessments();
   const sheet = workbook.addWorksheet("Rekap Penilaian RB Tematik");
   sheet.columns = [
     { width: 6 },

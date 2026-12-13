@@ -3,7 +3,7 @@ import { getRubric, saveRubric } from "@/lib/db";
 import type { RubricPillar } from "@/lib/types";
 
 export async function GET() {
-  const pillars = getRubric();
+  const pillars = await getRubric();
   return NextResponse.json({ pillars });
 }
 
@@ -34,7 +34,7 @@ export async function PUT(req: NextRequest) {
       );
     }
 
-    const updated = saveRubric(body.pillars);
+    const updated = await saveRubric(body.pillars);
     return NextResponse.json({ pillars: updated });
   } catch (err) {
     return NextResponse.json(

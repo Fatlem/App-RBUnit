@@ -10,12 +10,12 @@ export default async function AssessmentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const assessment = getAssessmentDetail(id);
+  const assessment = await getAssessmentDetail(id);
   if (!assessment) {
     notFound();
   }
-  const pillars = getRubric();
-  const settings = getPublicSettings();
+  const pillars = await getRubric();
+  const settings = await getPublicSettings();
 
   return (
     <AssessmentWorkspace

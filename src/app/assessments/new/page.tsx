@@ -3,10 +3,10 @@ import { NewAssessmentForm } from "@/components/NewAssessmentForm";
 
 export const dynamic = "force-dynamic";
 
-export default function NewAssessmentPage() {
-  const units = listUnits();
-  const thematics = listThematics();
-  const settings = getPublicSettings();
+export default async function NewAssessmentPage() {
+  const units = await listUnits();
+  const thematics = await listThematics();
+  const settings = await getPublicSettings();
 
   return (
     <NewAssessmentForm

@@ -4,7 +4,7 @@ import { createThematic, listThematics, updateThematic } from "@/lib/db";
 export async function GET(req: NextRequest) {
   const includeInactive =
     req.nextUrl.searchParams.get("includeInactive") === "true";
-  const thematics = listThematics(includeInactive);
+  const thematics = await listThematics(includeInactive);
   return NextResponse.json({ thematics });
 }
 
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const thematic = createThematic({
+    const thematic = await createThematic({
       code: body.code,
       name: body.name,
       category: body.category || "RB Tematik Kemenko Bidang Pangan",
@@ -59,7 +59,7 @@ export async function PATCH(req: NextRequest) {
         { status: 400 }
       );
     }
-    const thematic = updateThematic(body.id, body);
+    const thematic = await updateThematic(body.id, body);
     if (!thematic) {
       return NextResponse.json(
         { error: "Tematik tidak ditemukan." },

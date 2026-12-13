@@ -1,7 +1,7 @@
-import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { UPLOADS_DIR, addAssessmentDocument } from "./db";
+import { addAssessmentDocument } from "./db";
+import { saveFile } from "./storage";
 import { parseUploadedDocument } from "./document-parser";
 import { extractSupportedFilesFromZip } from "./zip-extractor";
 import type { AssessmentDocument, DocumentType } from "./types";
@@ -78,13 +78,12 @@ async function persistSingleDocument(params: {
     params;
   const safeOriginal = originalName.replace(/[^\w.\-()\s]/g, "_");
   const storedName = `${assessmentId}-${crypto.randomUUID().slice(0, 8)}-${safeOriginal}`;
-  const targetPath = path.join(UPLOADS_DIR, storedName);
 
-  fs.writeFileSync(targetPath, buffer);
+  await saveFile(storedName, buffer, mimeType);
 
   const parsed = await parseUploadedDocument(buffer, originalName, mimeType);
 
-  return addAssessmentDocument({
+  return await addAssessmentDocument({
     assessment_id: assessmentId,
     doc_type: docType,
     original_name: originalName,

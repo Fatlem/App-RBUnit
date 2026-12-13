@@ -4,7 +4,7 @@ import { createAssessment, listAssessments } from "@/lib/db";
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const yearStr = sp.get("year");
-  const assessments = listAssessments({
+  const assessments = await listAssessments({
     unitId: sp.get("unitId") || undefined,
     thematicId: sp.get("thematicId") || undefined,
     status: sp.get("status") || undefined,
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const assessment = createAssessment({
+    const assessment = await createAssessment({
       title: body.title,
       unit_id: body.unit_id,
       thematic_id: body.thematic_id,

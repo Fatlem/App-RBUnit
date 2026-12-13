@@ -17,13 +17,13 @@ export default async function AssessmentReportPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const detail = getAssessmentDetail(id);
+  const detail = await getAssessmentDetail(id);
   if (!detail) {
     notFound();
   }
 
-  const pillars = getRubric();
-  const settings = getPublicSettings();
+  const pillars = await getRubric();
+  const settings = await getPublicSettings();
   const pillarScores = calculatePillarScores(pillars, detail.scores, "evaluator");
   const finalScore = detail.final_overall_score ?? detail.ai_overall_score;
   const pred = getPredicate(finalScore);

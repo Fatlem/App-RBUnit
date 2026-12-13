@@ -20,7 +20,7 @@ export async function PUT(
       }>;
     };
 
-    const updated = saveEvaluatorReview({
+    const updated = await saveEvaluatorReview({
       assessmentId: id,
       evaluatorName: body.evaluator_name || "Evaluator Tim RB",
       evaluatorNotes: body.evaluator_notes || "",

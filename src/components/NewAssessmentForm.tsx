@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadDocuments } from "@/lib/upload-client";
 import React from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -93,15 +94,7 @@ export function NewAssessmentForm({
       const uploadGroup = async (files: File[], docType: string, label: string) => {
         if (files.length === 0) return;
         setStepMessage(`Mengunggah & mengekstrak ${label} (${files.length} file)...`);
-        const fd = new FormData();
-        fd.append("doc_type", docType);
-        for (const f of files) {
-          fd.append("files", f);
-        }
-        const upRes = await fetch(`/api/assessments/${assessmentId}/documents`, {
-          method: "POST",
-          body: fd,
-        });
+        const upRes = await uploadDocuments(assessmentId, files, docType);
         if (!upRes.ok) {
           const errData = (await upRes.json()) as { error?: string };
           throw new Error(errData.error || `Gagal mengunggah ${label}`);

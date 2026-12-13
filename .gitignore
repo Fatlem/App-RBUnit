@@ -26,3 +26,6 @@ yarn-error.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+
+# konfigurasi Supabase (rahasia)
+.env.supabase

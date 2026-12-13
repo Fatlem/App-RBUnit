@@ -1,5 +1,6 @@
 "use client";
 
+import { uploadDocuments } from "@/lib/upload-client";
 import React from "react";
 import Link from "next/link";
 import {
@@ -242,15 +243,11 @@ export function AssessmentWorkspace({
     setUploading(true);
     setBannerMessage(null);
     try {
-      const fd = new FormData();
-      fd.append("doc_type", uploadDocType);
-      for (const f of Array.from(files)) {
-        fd.append("files", f);
-      }
-      const res = await fetch(`/api/assessments/${assessment.id}/documents`, {
-        method: "POST",
-        body: fd,
-      });
+      const res = await uploadDocuments(
+        assessment.id,
+        Array.from(files),
+        uploadDocType
+      );
       const data = (await res.json()) as {
         uploaded?: Array<{ id: string }>;
         skipped?: string[];

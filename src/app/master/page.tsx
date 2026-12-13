@@ -3,9 +3,9 @@ import { MasterDataManager } from "@/components/MasterDataManager";
 
 export const dynamic = "force-dynamic";
 
-export default function MasterPage() {
-  const units = listUnits(true);
-  const thematics = listThematics(true);
+export default async function MasterPage() {
+  const units = await listUnits(true);
+  const thematics = await listThematics(true);
   return (
     <MasterDataManager initialUnits={units} initialThematics={thematics} />
   );

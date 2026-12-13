@@ -7,13 +7,15 @@ import {
 import { ingestUploadedBuffer } from "@/lib/document-ingest";
 import type { AssessmentDocument, DocumentType } from "@/lib/types";
 
+export const maxDuration = 60;
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const assessment = getAssessmentDetail(id);
+    const assessment = await getAssessmentDetail(id);
     if (!assessment) {
       return NextResponse.json(
         { error: "Penilaian tidak ditemukan." },
@@ -106,7 +108,7 @@ export async function POST(
       }
     }
 
-    const updated = getAssessmentDetail(id)!;
+    const updated = (await getAssessmentDetail(id))!;
 
     return NextResponse.json({
       assessment: updated,

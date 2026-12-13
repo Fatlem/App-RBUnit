@@ -8,13 +8,15 @@ import {
 } from "@/lib/db";
 import { runHybridEvaluation } from "@/lib/evaluator-engine";
 
+export const maxDuration = 60;
+
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     const { id } = await params;
-    const assessment = getAssessmentDetail(id);
+    const assessment = await getAssessmentDetail(id);
     if (!assessment) {
       return NextResponse.json(
         { error: "Penilaian tidak ditemukan." },
@@ -32,9 +34,9 @@ export async function POST(
       // empty body is fine
     }
 
-    const pillars = getRubric();
-    const geminiApiKey = getEffectiveGeminiApiKey();
-    const geminiModel = getSetting("gemini_model") || "gemini-2.5-flash";
+    const pillars = await getRubric();
+    const geminiApiKey = await getEffectiveGeminiApiKey();
+    const geminiModel = await getSetting("gemini_model") || "gemini-2.5-flash";
 
     const result = await runHybridEvaluation({
       assessment,
@@ -44,7 +46,7 @@ export async function POST(
       preferHeuristic,
     });
 
-    const updated = saveAiAnalysisResult({
+    const updated = await saveAiAnalysisResult({
       assessmentId: id,
       mode: result.mode,
       executiveSummary: result.executiveSummary,

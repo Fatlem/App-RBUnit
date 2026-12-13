@@ -3,7 +3,7 @@ import { SettingsClient } from "@/components/SettingsClient";
 
 export const dynamic = "force-dynamic";
 
-export default function SettingsPage() {
-  const settings = getPublicSettings();
+export default async function SettingsPage() {
+  const settings = await getPublicSettings();
   return <SettingsClient initialSettings={settings} />;
 }

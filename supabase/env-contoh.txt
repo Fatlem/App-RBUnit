@@ -1,0 +1,12 @@
+# Salin menjadi .env.supabase (untuk migrasi) dan isi di Vercel > Environment Variables.
+# Supabase > Connect > Transaction pooler (port 6543)
+DATABASE_URL=
+# Supabase > Project Settings > API
+SUPABASE_URL=https://vqikzdhkauscnrbrovid.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=
+SUPABASE_BUCKET=rb-documents
+# Login aplikasi online
+APP_USERNAME=admin
+APP_PASSWORD=
+# Opsional
+GEMINI_API_KEY=

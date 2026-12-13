@@ -4,7 +4,7 @@ import { createUnit, listUnits, updateUnit } from "@/lib/db";
 export async function GET(req: NextRequest) {
   const includeInactive =
     req.nextUrl.searchParams.get("includeInactive") === "true";
-  const units = listUnits(includeInactive);
+  const units = await listUnits(includeInactive);
   return NextResponse.json({ units });
 }
 
@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    const unit = createUnit({
+    const unit = await createUnit({
       code: body.code,
       name: body.name,
       short_name: body.short_name,
@@ -53,7 +53,7 @@ export async function PATCH(req: NextRequest) {
     if (!body.id) {
       return NextResponse.json({ error: "ID unit wajib diisi." }, { status: 400 });
     }
-    const unit = updateUnit(body.id, body);
+    const unit = await updateUnit(body.id, body);
     if (!unit) {
       return NextResponse.json(
         { error: "Unit kerja tidak ditemukan." },
