@@ -1,31 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
+import { SESSION_COOKIE, isValidSession } from "@/lib/auth";
 
-/** Kata sandi sederhana (Basic Auth). Wajib saat online, opsional saat lokal. */
-export function middleware(req: NextRequest) {
-  const password = process.env.APP_PASSWORD;
-  if (!password) {
+/** Halaman login. APP_PASSWORD wajib saat online, opsional saat lokal. */
+export async function middleware(req: NextRequest) {
+  if (!process.env.APP_PASSWORD) {
     if (process.env.VERCEL || process.env.NETLIFY || process.env.DATABASE_URL) {
       return new NextResponse("APP_PASSWORD belum diisi.", { status: 503 });
     }
     return NextResponse.next();
   }
 
-  const [scheme, encoded] = (req.headers.get("authorization") ?? "").split(" ");
-  if (scheme === "Basic" && encoded) {
-    let decoded = "";
-    try {
-      decoded = atob(encoded);
-    } catch {
-      // header rusak
-    }
-    const user = process.env.APP_USERNAME || "admin";
-    if (decoded === `${user}:${password}`) return NextResponse.next();
+  const { pathname, search } = req.nextUrl;
+  if (pathname === "/login" || pathname.startsWith("/api/auth/")) {
+    return NextResponse.next();
   }
 
-  return new NextResponse("Butuh login.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Penilaian RB", charset="UTF-8"' },
-  });
+  if (await isValidSession(req.cookies.get(SESSION_COOKIE)?.value)) {
+    return NextResponse.next();
+  }
+
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json(
+      { error: "Sesi berakhir. Muat ulang halaman lalu login kembali." },
+      { status: 401 }
+    );
+  }
+
+  const url = req.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  if (pathname !== "/") url.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(url);
 }
 
 export const config = {

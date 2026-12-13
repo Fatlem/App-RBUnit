@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Menu,
   X,
+  LogOut,
 } from "lucide-react";
 
 const NAV_ITEMS = [
@@ -22,12 +23,18 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Pengaturan AI & Sistem", icon: Settings },
 ];
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  authEnabled = false,
+}: {
+  children: React.ReactNode;
+  authEnabled?: boolean;
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const isReportView = pathname?.endsWith("/report");
-  if (isReportView) {
+  if (isReportView || pathname === "/login") {
     return <>{children}</>;
   }
 
@@ -126,6 +133,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <FilePlus2 className="w-3.5 h-3.5" />
               Pengajuan Baru
             </Link>
+            {authEnabled && (
+              <form method="post" action="/api/auth/logout">
+                <button
+                  type="submit"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Keluar</span>
+                  <span className="sr-only sm:hidden">Keluar</span>
+                </button>
+              </form>
+            )}
           </div>
         </header>
 

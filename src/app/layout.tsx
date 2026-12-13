@@ -16,7 +16,7 @@ export default function RootLayout({
   return (
     <html lang="id">
       <body className="font-sans antialiased">
-        <AppShell>{children}</AppShell>
+        <AppShell authEnabled={Boolean(process.env.APP_PASSWORD)}>{children}</AppShell>
       </body>
     </html>
   );
