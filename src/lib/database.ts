@@ -30,8 +30,22 @@ export async function openDatabase(): Promise<Database> {
   return openSqlite();
 }
 
+/** Muat node:sqlite tanpa peringatan "experimental" (Next.js dev menampilkannya sebagai error). */
+async function loadSqlite() {
+  const original = process.emitWarning;
+  process.emitWarning = ((warning: string | Error, ...args: unknown[]) => {
+    if (String(warning).includes("SQLite is an experimental feature")) return;
+    Reflect.apply(original, process, [warning, ...args]);
+  }) as typeof process.emitWarning;
+  try {
+    return await import("node:sqlite");
+  } finally {
+    process.emitWarning = original;
+  }
+}
+
 async function openSqlite(): Promise<Database> {
-  const { DatabaseSync } = await import("node:sqlite");
+  const { DatabaseSync } = await loadSqlite();
   const dataDir = path.join(process.cwd(), "data");
   fs.mkdirSync(dataDir, { recursive: true });
   const raw = new DatabaseSync(path.join(dataDir, "rb_kemenko_pangan.db"));
